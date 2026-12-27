@@ -19,7 +19,7 @@ export type EventName =
 export interface TrackOptions {
   /** 문항 ID (예: "O1", "C1", "gender", "A1") */
   step?: string;
-  /** 예: answer 응답값, feedback 응답값, evidence_open·source_click일 때는 성분명 */
+  /** 예: start는 유입 경로(getEntrySource), answer 응답값, feedback 응답값, evidence_open·source_click일 때는 성분명 */
   value?: string;
 }
 
@@ -83,6 +83,21 @@ export function nextAttempt(): number {
     /* 저장소를 못 써도 메모리 값으로 계속 진행 */
   }
   return next;
+}
+
+/* ─────────────── 유입 경로 ─────────────── */
+
+/**
+ * 링크 끝의 ?from= 값을 읽습니다. 예: https://my-skin-app-nu.vercel.app/?from=a_card → "a_card"
+ * 영문 소문자·숫자·_·- 30자까지만 받고, 값이 없거나 형식이 다르면 "direct"로 기록합니다.
+ */
+export function getEntrySource(): string {
+  try {
+    const from = (new URLSearchParams(window.location.search).get("from") ?? "").trim().toLowerCase();
+    return /^[a-z0-9_-]{1,30}$/.test(from) ? from : "direct";
+  } catch {
+    return "direct";
+  }
 }
 
 /* ─────────────── INSERT ─────────────── */
