@@ -73,13 +73,9 @@ export default function ResultView({
           )}
         </h1>
         <p className="mt-4 text-[16px] leading-[1.65] text-body">{result.summary}</p>
-        <p
-          className={`mt-3 text-[14px] font-medium leading-[1.6] ${
-            result.borderlineCount > 0 ? "text-caution" : "text-sub"
-          }`}
-        >
-          {result.confidence}
-        </p>
+        {result.confidence && (
+          <p className="mt-3 text-[14px] font-medium leading-[1.6] text-caution">{result.confidence}</p>
+        )}
       </section>
 
       <div className="px-7">
@@ -289,7 +285,7 @@ function IngredientCard({
                           {c.levelLabel}
                         </span>
                         <span className="text-title">
-                          {c.ruleLabel} — {c.reason}
+                          <strong className="font-bold">{c.ruleLabel}:</strong> {c.reason}
                         </span>
                         {c.level === "limited" && (
                           <span className="mt-0.5 block text-[13px] text-sub">{c.levelDescription}</span>
@@ -313,8 +309,8 @@ function EvidenceBlock({ evidence, ingredientName }: { evidence: Evidence; ingre
   const sources = [{ source: evidence.source, url: evidence.url }, ...(evidence.moreSources ?? [])];
   return (
     <div className="mt-2 rounded-lg">
-      <p className="text-[14px] leading-[1.6] text-body">{evidence.text}</p>
-      <div className="mt-1 flex flex-col items-start gap-0.5">
+      {evidence.text && <p className="mb-1 text-[14px] leading-[1.6] text-body">{evidence.text}</p>}
+      <div className="flex flex-col items-start gap-0.5">
         {sources.map((s) =>
           s.url ? (
             <a

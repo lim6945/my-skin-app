@@ -216,7 +216,8 @@ export interface SkinResult {
   moistureLevel: MoistureLevel;
   sensitivityLevel: SensitivityLevel;
   summary: string;
-  confidence: string;
+  /** 경계 안내 문구. 경계로 나온 축이 없으면 null (화면에 아무것도 표시하지 않음) */
+  confidence: string | null;
   borderlineCount: number;
   axes: AxisResult[];
   ingredients: IngredientResult[];
@@ -295,7 +296,7 @@ export function buildResult(input: {
   const borderAxes = axes.filter((a) => a.isBorder);
   const confidence =
     borderAxes.length === 0
-      ? TEXT.result.clearConfidence
+      ? null
       : TEXT.result.borderConfidence.replace(
           "{axes}",
           josa(joinWithAnd(borderAxes.map((a) => a.name)), "은", "는"),

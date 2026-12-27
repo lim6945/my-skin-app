@@ -76,9 +76,8 @@ export const TEXT = {
     linkCopied: "링크를 복사했어요",
     disclaimer:
       "자가 응답을 바탕으로 한 참고 정보이며 피부과 진단이 아니에요. 특정 제품을 추천하지 않아요. 피부 질환이 있거나 증상이 계속되면 전문의와 상담하세요.",
-    clearConfidence: "응답이 뚜렷해요.",
     // {axes} 자리에 "T존 유분은", "T존 유분과 수분은"처럼 경계 축 이름이 들어갑니다.
-    borderConfidence: "{axes} 경계에 있어요. 계절이나 컨디션에 따라 달라질 수 있어요.",
+    borderConfidence: "{axes} 경계에 있어서 계절이나 컨디션에 따라 달라질 수 있어요.",
     activeTestTag: "예민한 피부라면 테스트 후 저농도부터",
   },
 } as const;
@@ -360,19 +359,20 @@ export interface EvidenceSource {
 }
 
 export interface Evidence extends EvidenceSource {
-  text: string;
+  /** 카드의 설명 줄(reason)이나 이유 칸(levelNote)과 같은 말이면 적지 마세요. 없으면 출처만 보여줍니다. */
+  text?: string;
   /** 출처가 두 개 이상이면 나머지를 여기에 적습니다. */
   moreSources?: EvidenceSource[];
 }
 
 export const EVIDENCE: Record<string, Evidence> = {
   niacinamide: {
-    text: "2% 나이아신아마이드를 4주간 바른 연구에서 피지 분비가 줄었어요. 식약처 미백 기능성 고시 성분이에요.",
+    text: "2% 나이아신아마이드를 4주간 바른 연구에서 피지 분비가 줄었어요.",
     source: "Draelos 외 2006",
     url: "https://pubmed.ncbi.nlm.nih.gov/16766489/",
   },
   salicylicAcid: {
-    text: "여드름성 피부 완화에 도움을 주는 씻어내는 기능성화장품에 가장 많이 쓰이는 주성분이에요.",
+    text: "이 종류의 기능성화장품에 가장 많이 쓰이는 성분이에요.",
     source: "식약처",
     url: "https://www.mfds.go.kr/brd/m_768/view.do?seq=3659",
   },
@@ -382,17 +382,16 @@ export const EVIDENCE: Record<string, Evidence> = {
     url: "https://koreascience.kr/article/JAKO202019962558995.pdf",
   },
   sensitive2025: {
-    text: "민감 피부 대상 연구에서 붉은기와 피부 장벽 지표가 나아졌어요. 다만 비교군 없는 연구라 근거는 제한적이에요.",
+    text: "민감 피부 대상 연구에서 붉은기와 피부 장벽 지표가 나아졌어요.",
     source: "J Cosmet Dermatol 2025",
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12274965/",
   },
+  // 고시 성분이라는 말은 설명 줄(reason)에 이미 있어서 출처만 보여줍니다.
   whitening: {
-    text: "식약처 미백 기능성 고시 성분이에요.",
     source: "식약처 고시",
     url: "https://www.mfds.go.kr/brd/m_207/view.do?seq=15120",
   },
   wrinkle: {
-    text: "식약처 주름개선 기능성 고시 성분이에요.",
     source: "식약처 고시",
     url: "https://www.mfds.go.kr/brd/m_207/view.do?seq=15120",
   },
@@ -639,7 +638,7 @@ export const RULES: Rule[] = [
     label: "칙칙함·잡티 고민",
     when: { type: "concern", value: "dullness" },
     items: [
-      { ingredient: "niacinamide", reason: "식약처 미백 기능성 고시 성분이에요", level: "verified", evidence: "niacinamide" },
+      { ingredient: "niacinamide", reason: "식약처 미백 기능성 고시 성분이에요", level: "verified", evidence: "whitening" },
       { ingredient: "arbutin", reason: "식약처 미백 기능성 고시 성분이에요", level: "verified", evidence: "whitening" },
       { ingredient: "ascorbylGlucoside", reason: "식약처 미백 기능성 고시 성분이에요", level: "verified", evidence: "whitening" },
     ],
