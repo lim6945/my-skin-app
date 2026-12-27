@@ -24,7 +24,7 @@ import {
   type Question,
   type SkinResult,
 } from "@/lib/quiz";
-import { getSessionId, nextAttempt, saveResult, track } from "@/lib/track";
+import { getEntrySource, getSessionId, nextAttempt, saveResult, track } from "@/lib/track";
 import { ChoiceRow, PrimaryButton, TopBar } from "./ui";
 import ResultView from "./ResultView";
 
@@ -134,7 +134,7 @@ export default function SkinCheckApp() {
   };
 
   const start = () => {
-    track("start");
+    track("start", { value: getEntrySource() }); // 어떤 콘텐츠 링크로 들어왔는지 함께 기록
     setScreen("flow");
     setStepIndex(0);
   };

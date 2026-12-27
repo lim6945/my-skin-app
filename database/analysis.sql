@@ -334,3 +334,41 @@ from r
 where oil_type in ('oily', 'combination') and moisture_level = 'lacking'
 group by grouping sets ((), (age_bucket))
 order by grouping(age_bucket) desc, 1;
+
+
+-- ═════════════════════════════════════════════════════════════
+-- 7. 유입 경로별 시작 → 완료 → 성분명 복사
+--    콘텐츠마다 링크 끝에 ?from=이름 을 붙여 올리면 나뉘어 집계됩니다.
+--      예: ?from=a_card (속건조 카드뉴스) / ?from=b_card (전성분 카드뉴스)
+--    direct = from 없이 들어온 사람 / (기록 전) = 이 기능을 넣기 전 데이터
+--    n_start는 [시작]을 누른 사람 수입니다. 페이지만 보고 나간 사람은 세지 않습니다.
+-- ═════════════════════════════════════════════════════════════
+with entry as (
+  select distinct on (session_id)
+    session_id, coalesce(value, '(기록 전)') as source
+  from events
+  where attempt_no = 1 and event_name = 'start'
+  order by session_id, created_at
+),
+s as (
+  select
+    session_id,
+    bool_or(event_name = 'complete')         as completed,
+    bool_or(event_name = 'copy_ingredients') as copied
+  from events
+  where attempt_no = 1
+  group by session_id
+)
+select
+  entry.source,
+  count(*)                                                                    as n_start,
+  count(*) filter (where s.completed)                                         as n_complete,
+  round(100.0 * count(*) filter (where s.completed) / nullif(count(*), 0), 1) as complete_pct,
+  count(*) filter (where s.completed and s.copied)                            as n_copy,
+  round(100.0 * count(*) filter (where s.completed and s.copied)
+        / nullif(count(*) filter (where s.completed), 0), 1)                  as copy_pct,
+  case when count(*) filter (where s.completed) < 30 then '표본 적음 — 경향으로만' else '' end as note
+from entry
+join s using (session_id)
+group by entry.source
+order by n_start desc, entry.source;
